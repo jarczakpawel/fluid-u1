@@ -85,7 +85,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
+          - runner: macos-15
             arch: arm64
           - runner: macos-15-intel
             arch: x86_64
@@ -96,15 +96,12 @@ jobs:
           ref: ${{ needs.prepare.outputs.sha }}
       - name: Install Python with Tk
         run: |
-          python=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
-          if [ "$(uname -m)" != x86_64 ] || ! [ -x "$python" ] || ! "$python" -c 'import tkinter' 2>/dev/null; then
-            brew install python@3.12 || brew link --overwrite python@3.12
-            brew install python-tk@3.12
-            python="$(brew --prefix python@3.12)/bin/python3.12"
-          fi
-          "$python" -m venv "$RUNNER_TEMP/fluid-ssh-venv"
+          curl -fsSL --retry 3 https://www.python.org/ftp/python/3.12.10/python-3.12.10-macos11.pkg -o "$RUNNER_TEMP/python.pkg"
+          echo "8373e58da4ea146b3eb1c1f9834f19a319440b6b679b06050b1f9ee3237aa8e4  $RUNNER_TEMP/python.pkg" | shasum -a 256 -c -
+          sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
+          /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 -m venv "$RUNNER_TEMP/fluid-ssh-venv"
           "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -m pip install -r installer/requirements-fluid-ssh-installer.txt
-          "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -c 'import tkinter; from PIL import Image; import paramiko, zeroconf'
+          "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -c 'import tkinter; from PIL import Image; import certifi, paramiko, zeroconf'
       - name: Build macOS application and DMG
         env:
           FLUID_INSTALLER_VERSION: ${{ needs.prepare.outputs.version }}

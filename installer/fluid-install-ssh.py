@@ -14,6 +14,7 @@ import queue
 import re
 import shlex
 import socket
+import ssl
 import sys
 import tempfile
 import threading
@@ -25,6 +26,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
+import certifi
 import paramiko
 from zeroconf import IPVersion, ServiceBrowser, ServiceInfo, ServiceStateChange, Zeroconf
 from fluid_installer_music import InstallerMusic, find_track
@@ -390,9 +392,15 @@ def require_https(url):
         raise ValueError("Katalog i obrazy wydań muszą używać HTTPS.")
 
 
+def trusted():
+    context = ssl.create_default_context()
+    context.load_verify_locations(certifi.where())
+    return context
+
+
 def fetch(url):
     require_https(url)
-    response = urlopen(url, timeout=15)
+    response = urlopen(url, timeout=15, context=trusted())
     try:
         require_https(response.geturl())
     except ValueError:
