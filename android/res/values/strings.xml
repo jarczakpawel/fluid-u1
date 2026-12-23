@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">FluidU1 Android</string>
+    <string name="plug_in">Connect this device to the printer with a USB cable</string>
+    <string name="connecting">Connecting to the printer…</string>
+    <string name="printer_starting">The printer is starting…</string>
+    <string name="connected">Connected to the printer</string>
+    <string name="settings">Settings</string>
+    <string name="settings_hint">Settings: Back button or tap with three fingers</string>
+    <string name="section_screen">Screen</string>
+    <string name="rotation">Rotation</string>
+    <string name="automatic">Automatic</string>
+    <string name="landscape">Landscape</string>
+    <string name="portrait">Portrait</string>
+    <string name="brightness">Brightness</string>
+    <string name="system">System</string>
+    <string name="timeout">Turn the screen off</string>
+    <string name="with_printer">With printer</string>
+    <string name="never">Never</string>
+    <string name="when_off">When it is off</string>
+    <string name="touch_wakes">Touch wakes it</string>
+    <string name="fully_off">Save power</string>
+    <string name="touch_wakes_note">Black screen at the lowest brightness. One touch brings the picture back. Uses more power.</string>
+    <string name="fully_off_note">The screen turns off completely. The power button or the printer wakes it.</string>
+    <string name="printer_off_note">When the printer is switched off, this device goes to sleep and saves its battery. It wakes up with the printer.</string>
+    <string name="wifi_asleep">Wi-Fi while asleep</string>
+    <string name="allow_note">To switch the screen off right away, let the app change system settings.</string>
+    <string name="allow">Allow</string>
+    <string name="section_storage">Storage for the printer</string>
+    <string name="storage_internal">Whole memory</string>
+    <string name="storage_card">SD card</string>
+    <string name="storage_pick">Choose the SD card and confirm</string>
+    <string name="storage_choose">Folder…</string>
+    <string name="storage_this">Use this folder</string>
+    <string name="storage_note">The printer sees the shared place as a USB drive.</string>
+    <string name="storage_visible">visible on the printer as USB</string>
+    <string name="storage_unsupported">Choose the SD card itself in the list</string>
+    <string name="section_sound">Sound</string>
+    <string name="speaker">Speaker</string>
+    <string name="microphone">Microphone</string>
+    <string name="language">Language</string>
+    <string name="language_device">Device language</string>
+    <string name="section_battery">Battery</string>
+    <string name="charging">Charging</string>
+    <string name="discharging">Discharging</string>
+    <string name="holding">Holding its charge</string>
+    <string name="slept">Last sleep</string>
+    <string name="kept_awake">Another app keeps this device from sleeping, so the battery drains faster.</string>
+    <string name="off">Off</string>
+    <string name="on">On</string>
+    <string name="exit">Close the app</string>
+</resources>
