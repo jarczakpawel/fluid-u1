@@ -1,0 +1,238 @@
+name: SSH installers
+run-name: SSH installers ${{ github.event.client_payload.tag || inputs.tag }} ${{ github.event.client_payload.request }}
+
+on:
+  repository_dispatch:
+    types: [ssh-installers]
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ssh-installers-${{ github.event.client_payload.tag || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.input.outputs.tag }}
+      version: ${{ steps.input.outputs.version }}
+      sha: ${{ steps.input.outputs.sha }}
+    steps:
+      - name: Validate request
+        id: input
+        env:
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          VERSION: ${{ github.event.client_payload.version }}
+          SHA: ${{ github.event.client_payload.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          version="${VERSION:-${TAG#v}}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$TAG" == "v$version" || "$TAG" =~ ^v${version//./\\.}-candidate-[0-9-]+$ ]]
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]]
+          {
+            echo "tag=$TAG"
+            echo "version=$version"
+            echo "sha=$SHA"
+          } >> "$GITHUB_OUTPUT"
+
+  windows:
+    needs: prepare
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install dependencies
+        run: python -m pip install -r installer/requirements-fluid-ssh-installer.txt
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path -LiteralPath "${env:ProgramFiles(x86)}\NSIS\makensis.exe" -PathType Leaf)) {
+            choco install nsis --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed.' }
+          }
+      - name: Build Windows EXE and NSIS installer
+        shell: pwsh
+        env:
+          FLUID_INSTALLER_VERSION: ${{ needs.prepare.outputs.version }}
+        run: ./installer/build-fluid-ssh-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssh-windows
+          path: |
+            build/fluid-ssh-installer/FluidU1-SSH-Installer.exe
+            build/fluid-ssh-installer/FluidU1-SSH-Installer.exe.sha256
+            build/fluid-ssh-installer/FluidU1-SSH-Setup-*-x64.exe
+            build/fluid-ssh-installer/FluidU1-SSH-Setup-*-x64.exe.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - name: Install Python with Tk
+        run: |
+          python=/Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12
+          if [ "$(uname -m)" != x86_64 ] || ! [ -x "$python" ] || ! "$python" -c 'import tkinter' 2>/dev/null; then
+            brew install python@3.12 || brew link --overwrite python@3.12
+            brew install python-tk@3.12
+            python="$(brew --prefix python@3.12)/bin/python3.12"
+          fi
+          "$python" -m venv "$RUNNER_TEMP/fluid-ssh-venv"
+          "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -m pip install -r installer/requirements-fluid-ssh-installer.txt
+          "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -c 'import tkinter; from PIL import Image; import paramiko, zeroconf'
+      - name: Build macOS application and DMG
+        env:
+          FLUID_INSTALLER_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          test "$(uname -m)" = '${{ matrix.arch }}'
+          FLUID_BUILD_PYTHON="$RUNNER_TEMP/fluid-ssh-venv/bin/python" sh installer/build-fluid-ssh-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssh-macos-${{ matrix.arch }}
+          path: |
+            build/fluid-ssh-installer/FluidU1-SSH-Installer-macos-${{ matrix.arch }}.zip
+            build/fluid-ssh-installer/FluidU1-SSH-Installer-macos-${{ matrix.arch }}.dmg
+            build/fluid-ssh-installer/FluidU1-SSH-Installer-macos-${{ matrix.arch }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    container: debian:12
+    steps:
+      - name: Install Debian 12 build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl git python3 python3-venv python3-tk python3-dev libpython3.11 dpkg-dev libfuse2 libasound2 libx11-6 libxext6 libxft2 libxrender1 libxss1 libfontconfig1 patchelf file
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - name: Build Linux executable
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fluid-ssh-venv"
+          "$RUNNER_TEMP/fluid-ssh-venv/bin/python" -m pip install -r installer/requirements-fluid-ssh-installer.txt
+          FLUID_BUILD_PYTHON="$RUNNER_TEMP/fluid-ssh-venv/bin/python" sh installer/build-fluid-ssh-linux.sh
+      - name: Package Debian and AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          curl -fL --retry 3 https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          chmod 755 "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          FLUID_BUILD_PYTHON="$RUNNER_TEMP/fluid-ssh-venv/bin/python" FLUID_APPIMAGETOOL="$RUNNER_TEMP/appimagetool-x86_64.AppImage" sh installer/package-fluid-ssh-linux.sh "$VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssh-linux
+          path: |
+            build/fluid-ssh-installer/FluidU1-SSH-Installer-linux-x86_64
+            build/fluid-ssh-installer/FluidU1-SSH-Installer-linux-x86_64.sha256
+            build/fluid-ssh-installer/*.deb
+            build/fluid-ssh-installer/*.deb.sha256
+            build/fluid-ssh-installer/*.AppImage
+            build/fluid-ssh-installer/*.AppImage.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' < <(yes) > /dev/null
+      - name: Build FluidU1 Android
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo '::error::The FluidU1 Android signing key is missing from the repository secrets'
+            exit 1
+          fi
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-36/android.jar"
+          export ANDROID_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/android.jks"
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$ANDROID_KEYSTORE"
+          sh android/build.sh
+          cd android/build
+          sha256sum FluidU1-Android.apk > FluidU1-Android.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ssh-android
+          path: |
+            android/build/FluidU1-Android.apk
+            android/build/FluidU1-Android.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  attach:
+    needs: [prepare, windows, macos, linux, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ssh-*
+          path: ${{ runner.temp }}/installers
+      - name: Attach installers to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/previous"
+          python3 installer/collect-fluid-ssh-installers.py \
+            --input "$RUNNER_TEMP/installers" --output "$RUNNER_TEMP/attach" \
+            --version "$VERSION" --sums "$RUNNER_TEMP/previous/SHA256SUMS"
+          mv "$RUNNER_TEMP/attach/SHA256SUMS" "$RUNNER_TEMP/SHA256SUMS"
+          gh release upload "$TAG" "$RUNNER_TEMP/attach"/* --clobber
+          gh release view "$TAG" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/assets.txt"
+          while IFS= read -r name; do
+            case "$name" in
+              FluidU1-SSH-*|fluidu1-ssh-*|FluidU1-Android*)
+                [ -f "$RUNNER_TEMP/attach/$name" ] || gh release delete-asset "$TAG" "$name" --yes
+                ;;
+            esac
+          done < "$RUNNER_TEMP/assets.txt"
+          gh release upload "$TAG" "$RUNNER_TEMP/SHA256SUMS" --clobber
