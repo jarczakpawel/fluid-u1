@@ -128,3 +128,15 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 [Open an issue](https://github.com/jarczakpawel/fluid-u1/issues/new) with your FluidU1 version from **Settings → About**, the U1 firmware version, and the steps that reproduce the problem. A photo or short clip of the screen helps with visual and touch issues.
 
 Created by **Paweł Jarczak** and **Damian Borkowski**. FluidU1 is an independent community project for the Snapmaker U1.
+
+## Fluid Games
+
+When your U1 is idle, you can play games on its built-in display. Pick a title below and follow its README to prepare a USB drive, check the controls and see which files you need from your own copy of the game.
+
+| Category | Repositories |
+| --- | --- |
+| First-person shooters | [DOOM](https://github.com/AlphaStudioDE/Doom-1-Fluid-U1) · [DOOM II](https://github.com/AlphaStudioDE/Doom-2-Fluid-U1) · [DOOM 3](https://github.com/AlphaStudioDE/Doom-3-Fluid-U1) · [Quake III Arena demo](https://github.com/AlphaStudioDE/Quake-III-Fluid-U1) |
+| Action RPG | [Diablo + Hellfire](https://github.com/AlphaStudioDE/Diablo-Hellfire-Fluid-U1) |
+| Turn-based strategy | [Heroes of Might and Magic III](https://github.com/AlphaStudioDE/Heroes-III-Fluid-U1) |
+| Console emulators | [Retro Games](https://github.com/AlphaStudioDE/Retro-Games-Fluid-U1) |
+| Grand Theft Auto developer kits | [GTA III](https://github.com/AlphaStudioDE/GTA-III-Fluid-U1) · [Vice City](https://github.com/AlphaStudioDE/GTA-Vice-City-Fluid-U1) · [San Andreas](https://github.com/AlphaStudioDE/GTA-San-Andreas-Fluid-U1) |
