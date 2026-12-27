@@ -28,13 +28,25 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 | --- | --- |
 | <a href="docs/media/bed-mesh.png"><img src="docs/media/bed-mesh-in-motion.gif" width="420" alt="A measured 3D bed mesh moves and zooms in response to touch controls"></a> | <img src="docs/media/gcode-3d.gif" width="420" alt="The G-code Viewer rotates a FluidU1 nameplate and switches between the finished surface and earlier infill layers"> |
 
-| Follow the nozzle in Live 3D | Preview full-screen alerts |
+| Watch the first layer in Live 3D | See the print grow |
 | --- | --- |
-| <img src="docs/media/live-3d.gif" width="420" alt="During a print, the nozzle marker moves and the rendered first layer fills in behind it"> | <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in FluidU1 settings"> |
+| <img src="docs/media/live-3d.gif" width="420" alt="The nozzle draws the first layer in Live 3D and leaves a glowing trail while the view turns"> | <img src="docs/media/live-layers.gif" width="420" alt="Live 3D during a two-color print: the red half of a block grows layer by layer, sped up ten times"> |
 
-| Check both colors before you print | Pick the exact filament color |
+| Skip the prime tower during a print | Choose the parts before you print |
+| --- | --- |
+| <img src="docs/media/skip-tower.gif" width="420" alt="The prime tower is skipped halfway. In Live 3D its printed part stays low while the block keeps growing"> | <img src="docs/media/choose-parts.gif" width="420" alt="Switching the prime tower off and on before a print and turning the plate in 3D"> |
+
+| Start faster with a known spool | Try a theme from the gallery |
+| --- | --- |
+| <img src="docs/media/faster-start.gif" width="420" alt="The page before printing says that T0 and T2 are already measured, then a notice says that flow calibration was skipped"> | <img src="docs/media/theme-gallery.gif" width="420" alt="Downloading the Aurora theme on the printer and trying it on the Home screen"> |
+
+| Check both colors in 3D | Pick the exact filament color |
 | --- | --- |
 | <img src="docs/media/two-colors-3d.gif" width="420" alt="A two-color block turns in the 3D view, its layers slide open and one toolhead is hidden to show the infill"> | <img src="docs/media/filament-color.gif" width="420" alt="Choosing a filament color from swatches, the full palette and RGB sliders"> |
+
+| Preview full-screen alerts |
+| --- |
+| <img src="docs/media/alarm-preview.gif" width="420" alt="Previewing the horn and bell full-screen alert animations in FluidU1 settings"> |
 
 | Flip Clock | Cuckoo Clock | Carousel Clock |
 | --- | --- | --- |
@@ -42,7 +54,7 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 
 ## Install FluidU1
 
-**FluidU1 1.0.18 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
+**FluidU1 1.0.19 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
 
 ### Which file do I need?
 
@@ -90,7 +102,7 @@ Open **Settings → Updates → Uninstall FluidU1** on the printer.
 
 ### Graphics acceleration on the original hardware
 
-We enabled the U1’s built-in Mali-G52 graphics processor and put it to work rendering interactive 3D views. The GPU draws the geometry, freeing CPU time for the rest of the interface. Rotate a model to check its orientation, zoom into the infill or tilt the bed mesh to see where the surface rises and dips. During a print, Live 3D draws the path as the nozzle moves.
+We enabled the U1’s built-in Mali-G52 graphics processor and put it to work rendering interactive 3D views. The GPU draws the geometry, freeing CPU time for the rest of the interface. Rotate a model to check its orientation, zoom into the infill or tilt the bed mesh to see where the surface rises and dips. During a print, Live 3D draws the path as the nozzle moves. If you skip a part, the view keeps what was already printed and leaves out the rest.
 
 ### Smooth scrolling without screen tearing
 
@@ -111,15 +123,25 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 - **Find your file.** Browse local storage, USB or FTP. Switch between a list and a thumbnail grid. Return to the same scroll position when you go back.
 - **Catch a mismatch early.** Swipe in from the left to compare the job’s material and color requirements with the four loaded toolheads. The wizard flags missing information and asks you to check that the bed is clear.
 - **Check a specific layer.** Inspect the toolpath in 2D and schedule a pause before a chosen layer on compatible jobs. The original G-code stays intact.
+- **Start faster.** FluidU1 remembers the flow calibration of each spool. With the same spool, nozzle and print temperature it skips the measurement. In our two-color test the first layer started after 7 min 22 s instead of 14 min 15 s.
+- **Print only what you need.** Before the start, switch parts off in the 3D view or on the list. You can also leave out the prime tower, even in the middle of a print. The filament then goes into the waste chute.
 - **Save the rest of a batch.** If one part comes loose, select it on the plate and exclude it while the others continue printing. This requires a job with object information.
+- **Come back after a power cut.** The bed returns to its last temperature so the part stays in place. The nozzle stays cold until you tap **Resume**.
 - **See what went wrong.** Open the Assistant from the bottom edge to review events and troubleshooting steps. Choose full-screen alerts for faults you want to spot from across the room.
-- **Run another copy.** Clear the bed, then use Quick Print Again from the completion screen to repeat the job.
+- **Run another copy.** Clear the bed, then use Quick Print Again from the completion screen to repeat the job. A **Changes** badge shows what is different since the last good print.
+- **Switch it off when you're done.** FluidU1 can turn a smart plug off after the print, once the nozzles are cool.
 - **Know if the spool will last.** With Spoolman, FluidU1 compares the filament in the file with what is left on the spool. It warns you before the print, shows how long the filament will last and reminds you 15 minutes before it ends.
 - **Change your mind mid-print.** Temperature, fan and speed changes made by hand stay until the end of the print. **Undo changes** brings back the values from the file. Macros and timelapse can be started while printing.
 - **Pick any color.** Choose one of 24 swatches, set the RGB values or use the full palette. FluidU1 finds the closest color name in your language.
 - **Lock the screen.** Set a PIN so nobody changes a running print by accident.
 - **Get going again.** If an add-on keeps the printer from starting, choose **Start without plugins** on the screen, or plug in a USB drive with an empty file named `fluidu1-safe-start.txt`. Nothing gets deleted.
 - **Make the screen yours.** Choose from 30 languages on the printer and in Remote. Adjust brightness, schedule night mode, choose a clock for the screensaver, pick an accent color and put frequently used actions in your shortcuts.
+
+### Themes
+
+Open **Settings → Appearance → Themes**, tap **Sync** and pick a theme. **Try** shows it for two minutes. It stays only if you tap **Keep**.
+
+You can also design your own. The **Theme Creator Kit**, the SDK and Theme Studio for Windows, macOS and Linux are in the [release assets](https://github.com/jarczakpawel/fluid-u1/releases/latest).
 
 <details>
 <summary><strong>Print screen, 2D layer preview and FluidU1 Remote</strong></summary>
@@ -137,6 +159,8 @@ Open `http://<printer IP>/` on a computer or phone in the same network. The web 
 
 - **Watch and control.** Start a print, change temperatures, move the axes, check the bed mesh and run macros.
 - **Look before you print.** Browse your files and turn the model around in 3D. Go through it layer by layer, or show only one toolhead.
+- **Manage plugins.** Install and remove them in the browser and paste your spool keys there. Set a screen PIN first.
+- **Back up your settings.** Save them to a file or a USB drive and restore them later.
 - **Line up the next prints.** Nothing in the queue starts by itself. You start each print once the bed is clear.
 - **See the printer screen.** Turn on FluidU1 Remote in **Settings → FluidU1 Labs**. Watching needs no code. For **Control**, enter the PIN you set on the printer.
 
