@@ -42,7 +42,7 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 
 | Check both colors in 3D | Pick the exact filament color |
 | --- | --- |
-| <img src="docs/media/two-colors-3d.gif" width="420" alt="A two-color block turns in the 3D view, its layers slide open and one toolhead is hidden to show the infill"> | <img src="docs/media/filament-color.gif" width="420" alt="Choosing a filament color from swatches, the full palette and RGB sliders"> |
+| <img src="docs/media/two-colors-3d.gif" width="420" alt="A two-color block turns in the 3D view with its infill visible while the layer slider moves"> | <img src="docs/media/filament-color.gif" width="420" alt="Choosing a filament color from swatches, the full palette and RGB sliders"> |
 
 | Preview full-screen alerts |
 | --- |
