@@ -1,9 +1,14 @@
 package io.github.jarczakpawel.fluidu1;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.usb.UsbAccessory;
 import android.hardware.usb.UsbManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 import android.os.SystemClock;
@@ -29,6 +34,8 @@ final class Link {
 
     private static final int ROOM = Protocol.HEADER + 4 + Frame.RECTS * 12 + Protocol.WIDTH * Protocol.HEIGHT * 3
             + Protocol.HEIGHT * 8 + 4096 + Protocol.PACKET + 2 * Protocol.BLOCK;
+    private static final int CHECK_MS = 3000;
+    private static final int CHECKS = 5;
     private static Link instance;
 
     private final Context context;
@@ -44,6 +51,22 @@ final class Link {
     private final ArrayDeque<byte[]> buffers = new ArrayDeque<byte[]>();
     private int[] scratch;
     private Session session;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int checks;
+    private final Runnable check = new Runnable() {
+        @Override
+        public void run() {
+            if (!busy()) {
+                return;
+            }
+            if (gone()) {
+                android.util.Log.e("FluidU1", "accessory still held");
+                Process.killProcess(Process.myPid());
+            } else if (++checks < CHECKS) {
+                handler.postDelayed(this, CHECK_MS);
+            }
+        }
+    };
     private volatile Listener listener;
     private volatile int state = OFFLINE;
     private volatile boolean screenOn = true, printerReady = true, visible;
@@ -72,6 +95,30 @@ final class Link {
         sound = new Sound(context, this);
         battery = new Battery(context, this);
         update = new Update(context, this);
+        IntentFilter filter = new IntentFilter(UsbManager.ACTION_USB_ACCESSORY_DETACHED);
+        filter.addAction(Intent.ACTION_POWER_DISCONNECTED);
+        context.registerReceiver(new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                verify();
+            }
+        }, filter);
+    }
+
+    void verify() {
+        handler.removeCallbacks(check);
+        checks = 0;
+        handler.postDelayed(check, CHECK_MS);
+    }
+
+    private synchronized boolean busy() {
+        return session != null;
+    }
+
+    private boolean gone() {
+        UsbManager manager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
+        UsbAccessory[] list = manager == null ? null : manager.getAccessoryList();
+        return list == null || list.length == 0;
     }
 
     void listen(Listener listener) {
@@ -310,6 +357,8 @@ final class Link {
                 public void run() {
                     Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_DISPLAY);
                     try {
+                        write(hello());
+                        transmitter();
                         receive();
                     } catch (IOException e) {
                         running = false;
@@ -319,6 +368,9 @@ final class Link {
                     finish();
                 }
             }.start();
+        }
+
+        private void transmitter() {
             new Thread("usb-write") {
                 @Override
                 public void run() {
@@ -408,7 +460,6 @@ final class Link {
         }
 
         private void transmit() throws IOException, InterruptedException {
-            write(hello());
             while (running) {
                 byte[] message;
                 synchronized (outgoing) {

@@ -2,7 +2,7 @@
 set -eu
 
 root="$(cd "$(dirname "$0")" && pwd)"
-version="${1:-1.0.4}"
+version="${1:-1.0.5}"
 output="${2:-$root/build/FluidU1-Android.apk}"
 code="${ANDROID_VERSION_CODE:-$(printf '%s' "$version" | awk -F. '{print $1 * 10000 + $2 * 100 + $3}')}"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"

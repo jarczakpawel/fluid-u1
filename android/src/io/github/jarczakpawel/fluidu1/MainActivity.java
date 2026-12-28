@@ -323,6 +323,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private void connect(Intent intent) {
         handler.removeCallbacks(connect);
         if (link.state() != Link.OFFLINE) {
+            link.verify();
             return;
         }
         UsbManager manager = (UsbManager) getSystemService(USB_SERVICE);
@@ -360,7 +361,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     }
 
     private void linked(int state) {
-        boolean before = this.state == Link.ONLINE;
+        boolean before = this.state == Link.ONLINE, failed = this.state == Link.WAITING;
         this.state = state;
         if (state == Link.ONLINE) {
             lost = 0;
@@ -372,6 +373,8 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         } else if (before) {
             lost = SystemClock.elapsedRealtime();
             LinkService.set(this, false);
+            handler.postDelayed(connect, 1500);
+        } else if (failed && state == Link.OFFLINE) {
             handler.postDelayed(connect, 1500);
         }
         show();
