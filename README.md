@@ -6,6 +6,10 @@
 
 [**Download FluidU1**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluidu1) · [**Watch FluidU1 in action**](#fluidu1-in-action)
 
+**[Download the FluidU1 1.1.0 offline wiki · 30 languages](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.1.0/FluidU1-Wiki-1.1.0.zip)** · [SHA-256](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.1.0/FluidU1-Wiki-1.1.0.zip.sha256)
+
+Extract the ZIP, open **index.html** and choose your language. Includes 143 topics, 1,357 control descriptions and 487 error messages.
+
 <p>
   <img src="docs/media/home.png" width="480" alt="FluidU1 Home with all four toolheads, temperature and filament status">
 </p>
