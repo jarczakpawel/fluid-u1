@@ -54,7 +54,7 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 
 ## Install FluidU1
 
-**FluidU1 1.0.19 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
+**FluidU1 1.1.0 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
 
 ### Which file do I need?
 
@@ -123,15 +123,18 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 - **Find your file.** Browse local storage, USB or FTP. Switch between a list and a thumbnail grid. Return to the same scroll position when you go back.
 - **Catch a mismatch early.** Swipe in from the left to compare the job’s material and color requirements with the four loaded toolheads. The wizard flags missing information and asks you to check that the bed is clear.
 - **Check a specific layer.** Inspect the toolpath in 2D and schedule a pause before a chosen layer on compatible jobs. The original G-code stays intact.
+- **Print later.** Tap the clock before you print and pick a time. The screen counts down, and the print won't start if the file, filament or nozzle has changed.
 - **Start faster.** FluidU1 remembers the flow calibration of each spool. With the same spool, nozzle and print temperature it skips the measurement. In our two-color test the first layer started after 7 min 22 s instead of 14 min 15 s.
-- **Print only what you need.** Before the start, switch parts off in the 3D view or on the list. You can also leave out the prime tower, even in the middle of a print. The filament then goes into the waste chute.
+- **Print only what you need.** Before the start, switch parts off in the 3D view or on the list. You can also leave out the prime tower, even in the middle of a print. The filament then goes into the waste chute. If you skip the tower mid-print, take it off the bed.
 - **Save the rest of a batch.** If one part comes loose, select it on the plate and exclude it while the others continue printing. This requires a job with object information.
 - **Come back after a power cut.** The bed returns to its last temperature so the part stays in place. The nozzle stays cold until you tap **Resume**.
 - **See what went wrong.** Open the Assistant from the bottom edge to review events and troubleshooting steps. Choose full-screen alerts for faults you want to spot from across the room.
 - **Run another copy.** Clear the bed, then use Quick Print Again from the completion screen to repeat the job. A **Changes** badge shows what is different since the last good print.
 - **Switch it off when you're done.** FluidU1 can turn a smart plug off after the print, once the nozzles are cool.
-- **Know if the spool will last.** With Spoolman, FluidU1 compares the filament in the file with what is left on the spool. It warns you before the print, shows how long the filament will last and reminds you 15 minutes before it ends.
+- **Let the printer read the spool.** FluidU1 reads tags from Snapmaker, Bambu Lab, Creality, Anycubic, Qidi, Elegoo, TigerTag, OpenSpool, OpenPrintTag, OpenTag3D and others, with nothing to set up. Factory Prusament tags use a different kind of chip that the U1 reader can't read.
+- **Know if the spool will last.** Enter the address of your Spoolman once. After that FluidU1 compares the filament in the file with what is left on the spool. It warns you before the print, shows how long the filament will last and reminds you 15 minutes before it ends.
 - **Change your mind mid-print.** Temperature, fan and speed changes made by hand stay until the end of the print. **Undo changes** brings back the values from the file. Macros and timelapse can be started while printing.
+- **Look after the printer.** FluidU1 reminds you when it's time to clean and lubricate, and shows the steps.
 - **Pick any color.** Choose one of 24 swatches, set the RGB values or use the full palette. FluidU1 finds the closest color name in your language.
 - **Lock the screen.** Set a PIN so nobody changes a running print by accident.
 - **Get going again.** If an add-on keeps the printer from starting, choose **Start without plugins** on the screen, or plug in a USB drive with an empty file named `fluidu1-safe-start.txt`. Nothing gets deleted.
@@ -159,14 +162,15 @@ Open `http://<printer IP>/` on a computer or phone in the same network. The web 
 
 - **Watch and control.** Start a print, change temperatures, move the axes, check the bed mesh and run macros.
 - **Look before you print.** Browse your files and turn the model around in 3D. Go through it layer by layer, or show only one toolhead.
-- **Manage plugins.** Install and remove them in the browser and paste your spool keys there. Set a screen PIN first.
+- **Write spool tags.** Save the brand, material and color on a tag. The original is backed up first.
+- **Get notified.** Send messages to ntfy, Telegram, Discord, Pushover and others.
 - **Back up your settings.** Save them to a file or a USB drive and restore them later.
 - **Line up the next prints.** Nothing in the queue starts by itself. You start each print once the bed is clear.
 - **See the printer screen.** Turn on FluidU1 Remote in **Settings → FluidU1 Labs**. Watching needs no code. For **Control**, enter the PIN you set on the printer.
 
 <img src="docs/media/web-3d.png" width="850" alt="A two-color block in the 3D G-code view of the web panel, with layers and visible toolheads">
 
-The panel is available in English and Polish. Fluidd is still there at `http://<printer IP>/fluidd/`.
+The panel is available in English and Polish. Fluidd is at `http://<printer IP>/fluidd/` and Mainsail at `http://<printer IP>/mainsail/`. Both can show the printer's screen on their dashboards.
 
 ## Quiet mode
 
@@ -186,7 +190,7 @@ We measured these on our own U1 with a microphone next to it. Print times are ca
 
 ## FluidU1 Labs
 
-- **FluidU1 Android.** Use an Android tablet or phone as a screen for the printer. Open `http://<printer IP>/tablet/` on the device, install the app and connect a USB cable to the printer. Later versions install over the same cable.
+- **FluidU1 Android.** Use an Android tablet or phone as a screen for the printer. Open `http://<printer IP>/tablet/` on the device, install the app and connect a USB cable to the printer. Later versions install over the same cable. The tablet's camera can also be a camera for the printer.
 - **External Display.** Connect a monitor through a USB to HDMI adapter with the MS9133 chip. Touch monitors work too.
 - **Tailscale and OctoEverywhere.** Reach your printer from outside your home. Scan the QR code on the printer and sign in with your own account.
 - **AI Connect.** Connect your own AI assistant to the printer. You approve it on the touchscreen and choose what it may do. It is off by default.
@@ -194,7 +198,7 @@ We measured these on our own U1 with a microphone next to it. Print times are ca
 - **[Snapphonic](https://github.com/DominikaJakubczyk/snapphonic).** Hear a melody when a print ends or something goes wrong, played by the motors.
 - **Screen recording.** Record a workflow or capture a problem for a bug report. The floating controls stay accessible on the touchscreen and out of the recording.
 - **Audio.** With a compatible speaker, assign sounds to printer events or listen to internet radio.
-- **Add-ons.** Browse compatible extensions from the touchscreen while the printer is idle. Some integrations require additional hardware or a separate download.
+- **Integrations.** Spoolman, BMCU, multiACE, Panda Breath, Panda PWR, WLED and more work with FluidU1. Turn on the ones you have the hardware for.
 
 ## Feedback
 
@@ -202,7 +206,7 @@ We measured these on our own U1 with a microphone next to it. Print times are ca
 
 Created by **Paweł Jarczak** and **Damian Borkowski**. FluidU1 is an independent community project for the Snapmaker U1.
 
-## Fluid Games
+## FluidU1 Games
 
 When your U1 is idle, you can play games on its built-in display. Pick a title below and follow its README to prepare a USB drive, check the controls and see which files you need from your own copy of the game.
 
