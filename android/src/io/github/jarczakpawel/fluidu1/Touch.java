@@ -29,9 +29,9 @@ final class Touch {
                 land(event, place, index, finger);
                 break;
             case MotionEvent.ACTION_POINTER_DOWN:
-                if (event.getPointerCount() == 3 && event.getEventTime() - event.getDownTime() < PANEL_MS) {
+                if (event.getPointerCount() >= 3) {
                     cancel(event, place);
-                    return true;
+                    return event.getPointerCount() == 3 && event.getEventTime() - event.getDownTime() < PANEL_MS;
                 }
                 land(event, place, index, finger);
                 break;
@@ -77,7 +77,7 @@ final class Touch {
             return;
         }
         int left = second == NONE ? NONE : finger == first ? second : first;
-        send(event, place, UP);
+        send(event, place, second != NONE && event.getEventTime() - event.getDownTime() < PANEL_MS ? CANCEL : UP);
         first = second = NONE;
         resting = left;
     }

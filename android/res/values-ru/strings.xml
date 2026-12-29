@@ -43,6 +43,9 @@
     <string name="section_sound">Звук</string>
     <string name="speaker">Динамик</string>
     <string name="microphone">Микрофон</string>
+    <string name="camera">Камера</string>
+    <string name="camera_back">Задняя</string>
+    <string name="camera_front">Передняя</string>
     <string name="language">Язык</string>
     <string name="language_device">Язык устройства</string>
     <string name="section_battery">Батарея</string>

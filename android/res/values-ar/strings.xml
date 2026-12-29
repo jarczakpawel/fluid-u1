@@ -43,6 +43,9 @@
     <string name="section_sound">الصوت</string>
     <string name="speaker">مكبر الصوت</string>
     <string name="microphone">الميكروفون</string>
+    <string name="camera">الكاميرا</string>
+    <string name="camera_back">الخلفية</string>
+    <string name="camera_front">الأمامية</string>
     <string name="language">اللغة</string>
     <string name="language_device">لغة الجهاز</string>
     <string name="section_battery">البطارية</string>

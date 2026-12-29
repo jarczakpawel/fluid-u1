@@ -43,6 +43,9 @@
     <string name="section_sound">Suara</string>
     <string name="speaker">Speaker</string>
     <string name="microphone">Mikrofon</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Belakang</string>
+    <string name="camera_front">Depan</string>
     <string name="language">Bahasa</string>
     <string name="language_device">Bahasa perangkat</string>
     <string name="section_battery">Baterai</string>

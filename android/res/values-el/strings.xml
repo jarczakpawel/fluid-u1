@@ -43,6 +43,9 @@
     <string name="section_sound">Ήχος</string>
     <string name="speaker">Ηχείο</string>
     <string name="microphone">Μικρόφωνο</string>
+    <string name="camera">Κάμερα</string>
+    <string name="camera_back">Πίσω</string>
+    <string name="camera_front">Μπροστά</string>
     <string name="language">Γλώσσα</string>
     <string name="language_device">Γλώσσα συσκευής</string>
     <string name="section_battery">Μπαταρία</string>

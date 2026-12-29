@@ -43,6 +43,9 @@
     <string name="section_sound">Ses</string>
     <string name="speaker">Hoparlör</string>
     <string name="microphone">Mikrofon</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Arka</string>
+    <string name="camera_front">Ön</string>
     <string name="language">Dil</string>
     <string name="language_device">Cihazın dili</string>
     <string name="section_battery">Pil</string>

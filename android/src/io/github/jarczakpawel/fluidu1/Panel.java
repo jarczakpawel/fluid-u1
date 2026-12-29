@@ -303,6 +303,23 @@ final class Panel extends FrameLayout {
                 activity.listen(index == 1);
             }
         });
+        final int[] cameras = Lens.sides();
+        if (cameras.length > 1) {
+            int[] labels = new int[cameras.length];
+            int chosen = 0;
+            for (int i = 0; i < cameras.length; i++) {
+                labels[i] = cameras[i] == 0 ? R.string.off : cameras[i] == Lens.BACK ? R.string.camera_back
+                        : R.string.camera_front;
+                chosen = cameras[i] == options.camera() ? i : chosen;
+            }
+            section(R.string.camera);
+            choice(0, labels, chosen, new Choice() {
+                @Override
+                public void picked(int index) {
+                    activity.film(cameras[index]);
+                }
+            });
+        }
         String title = text(R.string.language), language = options.language();
         section(title.equals("Language") ? title : title + "  \u00b7  Language");
         TextView spoken = button(language.length() == 0 ? text(R.string.language_device) : Words.name(language), false);

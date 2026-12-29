@@ -37,6 +37,10 @@ final class Options {
         return store.getBoolean("microphone", false);
     }
 
+    int camera() {
+        return store.getInt("camera", 0);
+    }
+
     String storage() {
         return store.getString("storage", "");
     }

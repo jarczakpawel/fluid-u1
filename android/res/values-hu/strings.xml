@@ -43,6 +43,9 @@
     <string name="section_sound">Hang</string>
     <string name="speaker">Hangszóró</string>
     <string name="microphone">Mikrofon</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Hátsó</string>
+    <string name="camera_front">Előlapi</string>
     <string name="language">Nyelv</string>
     <string name="language_device">Az eszköz nyelve</string>
     <string name="section_battery">Akkumulátor</string>

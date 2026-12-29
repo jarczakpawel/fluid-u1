@@ -43,6 +43,9 @@
     <string name="section_sound">Zvuk</string>
     <string name="speaker">Reproduktor</string>
     <string name="microphone">Mikrofón</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Zadná</string>
+    <string name="camera_front">Predná</string>
     <string name="language">Jazyk</string>
     <string name="language_device">Jazyk zariadenia</string>
     <string name="section_battery">Batéria</string>

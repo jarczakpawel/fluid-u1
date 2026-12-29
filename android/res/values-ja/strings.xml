@@ -43,6 +43,9 @@
     <string name="section_sound">サウンド</string>
     <string name="speaker">スピーカー</string>
     <string name="microphone">マイク</string>
+    <string name="camera">カメラ</string>
+    <string name="camera_back">背面</string>
+    <string name="camera_front">前面</string>
     <string name="language">言語</string>
     <string name="language_device">端末の言語</string>
     <string name="section_battery">バッテリー</string>

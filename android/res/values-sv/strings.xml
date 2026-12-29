@@ -43,6 +43,9 @@
     <string name="section_sound">Ljud</string>
     <string name="speaker">Högtalare</string>
     <string name="microphone">Mikrofon</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Bak</string>
+    <string name="camera_front">Fram</string>
     <string name="language">Språk</string>
     <string name="language_device">Enhetens språk</string>
     <string name="section_battery">Batteri</string>

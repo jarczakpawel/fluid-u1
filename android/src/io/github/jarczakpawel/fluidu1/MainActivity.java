@@ -33,6 +33,9 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private static final int OFFLINE_SCREEN_MS = 120000;
     private static final int LOST_SCREEN_MS = 10000;
     private static final int PAUSE_MS = 3000;
+    private static final int COVERED_MS = 10000;
+    private static final int RETURN_MS = 600;
+    private static final int RETURNS = 2;
     private static final int WAITING_MS = 600000;
     private static final int PICTURE_MS = 1500;
     private static final int ANSWER_MS = 4500;
@@ -51,8 +54,8 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     private Locale spoken;
     private boolean resumed, front = true, off, awake = true, swallow, starting, unplugged;
     private boolean printerOn = true, printerReady = true, updating;
-    private int state, tries, wantedStorage;
-    private long lost, paused, pressed;
+    private int state, tries, returns, wantedStorage, wantedCamera;
+    private long lost, paused, pressed, attached;
 
     private final Runnable idle = new Runnable() {
         @Override
@@ -93,6 +96,18 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         @Override
         public void run() {
             connect(null);
+        }
+    };
+    private final Runnable comeBack = new Runnable() {
+        @Override
+        public void run() {
+            if (resumed || state != Link.ONLINE || dark() || returns >= RETURNS || !justAttached()) {
+                return;
+            }
+            returns++;
+            getApplicationContext().startActivity(new Intent(MainActivity.this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+            handler.postDelayed(this, RETURN_MS);
         }
     };
     private final BroadcastReceiver events = new BroadcastReceiver() {
@@ -191,6 +206,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
             }
         });
         link.listen(this);
+        attached(getIntent());
         connect(getIntent());
     }
 
@@ -220,8 +236,26 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         front = true;
+        attached(intent);
         connect(intent);
         wake(false);
+    }
+
+    private void attached(Intent intent) {
+        if (intent != null && UsbManager.ACTION_USB_ACCESSORY_ATTACHED.equals(intent.getAction())) {
+            attached = SystemClock.elapsedRealtime();
+            returns = 0;
+        }
+    }
+
+    private boolean justAttached() {
+        return attached > 0 && SystemClock.elapsedRealtime() - attached < COVERED_MS;
+    }
+
+    @Override
+    public void startActivityForResult(Intent intent, int request, Bundle extras) {
+        attached = 0;
+        super.startActivityForResult(intent, request, extras);
     }
 
     @Override
@@ -251,6 +285,14 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         show();
         view.onPause();
         super.onPause();
+        returnSoon();
+    }
+
+    private void returnSoon() {
+        handler.removeCallbacks(comeBack);
+        if (!resumed && justAttached()) {
+            handler.postDelayed(comeBack, RETURN_MS);
+        }
     }
 
     @Override
@@ -270,6 +312,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
     @Override
     public void onConfigurationChanged(Configuration now) {
         super.onConfigurationChanged(now);
+        link.lens.turned();
         if (!Words.locale(this).equals(spoken)) {
             translate();
         }
@@ -370,6 +413,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
             wake(false);
             link.wakePrinter();
             hint();
+            returnSoon();
         } else if (before) {
             lost = SystemClock.elapsedRealtime();
             LinkService.set(this, false);
@@ -661,6 +705,16 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         changed();
     }
 
+    void film(int which) {
+        if (which != 0 && !Lens.allowed(this)) {
+            wantedCamera = which;
+            ask(android.Manifest.permission.CAMERA, 5);
+            return;
+        }
+        options.set("camera", which);
+        changed();
+    }
+
     private void ask(String permission, int code) {
         if (Build.VERSION.SDK_INT >= 23) {
             request(permission, code);
@@ -679,6 +733,8 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
             share(wantedStorage);
         } else if (code == 2 && granted) {
             listen(true);
+        } else if (code == 5 && granted) {
+            film(wantedCamera);
         }
         if (panel.open()) {
             panel.rebuild();
@@ -711,6 +767,7 @@ public final class MainActivity extends Activity implements Link.Listener, Pictu
         arm();
         link.files.start();
         link.sound.start();
+        link.lens.start();
     }
 
     @Override

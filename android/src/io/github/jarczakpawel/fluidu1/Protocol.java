@@ -21,6 +21,7 @@ final class Protocol {
     static final int TO_VIDEO = 9;
     static final int TO_COVER = 10;
     static final int TO_APP = 11;
+    static final int TO_CAMERA = 12;
 
     static final int FROM_HELLO = 1;
     static final int FROM_ACK = 2;
@@ -36,6 +37,7 @@ final class Protocol {
     static final int FROM_SOUND = 12;
     static final int FROM_LEVEL = 13;
     static final int FROM_APP = 14;
+    static final int FROM_CAMERA = 15;
 
     static final int ACK_FRAME = 0;
     static final int ACK_VIDEO = 1;

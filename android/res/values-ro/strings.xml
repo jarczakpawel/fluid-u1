@@ -43,6 +43,9 @@
     <string name="section_sound">Sunet</string>
     <string name="speaker">Difuzor</string>
     <string name="microphone">Microfon</string>
+    <string name="camera">Cameră</string>
+    <string name="camera_back">Spate</string>
+    <string name="camera_front">Față</string>
     <string name="language">Limbă</string>
     <string name="language_device">Limba dispozitivului</string>
     <string name="section_battery">Baterie</string>

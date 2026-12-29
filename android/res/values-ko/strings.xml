@@ -43,6 +43,9 @@
     <string name="section_sound">소리</string>
     <string name="speaker">스피커</string>
     <string name="microphone">마이크</string>
+    <string name="camera">카메라</string>
+    <string name="camera_back">후면</string>
+    <string name="camera_front">전면</string>
     <string name="language">언어</string>
     <string name="language_device">기기 언어</string>
     <string name="section_battery">배터리</string>

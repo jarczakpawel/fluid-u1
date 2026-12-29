@@ -43,6 +43,9 @@
     <string name="section_sound">Ton</string>
     <string name="speaker">Lautsprecher</string>
     <string name="microphone">Mikrofon</string>
+    <string name="camera">Kamera</string>
+    <string name="camera_back">Hinten</string>
+    <string name="camera_front">Vorne</string>
     <string name="language">Sprache</string>
     <string name="language_device">Gerätesprache</string>
     <string name="section_battery">Akku</string>

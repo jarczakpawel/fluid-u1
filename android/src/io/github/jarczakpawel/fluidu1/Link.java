@@ -76,6 +76,7 @@ final class Link {
     volatile long heard, pictured;
     Files files;
     Sound sound;
+    Lens lens;
     Battery battery;
     final Update update;
 
@@ -93,6 +94,7 @@ final class Link {
         }
         files = new Files(context, this);
         sound = new Sound(context, this);
+        lens = new Lens(context, this);
         battery = new Battery(context, this);
         update = new Update(context, this);
         IntentFilter filter = new IntentFilter(UsbManager.ACTION_USB_ACCESSORY_DETACHED);
@@ -186,6 +188,7 @@ final class Link {
         endFilm();
         files.stop();
         sound.stop();
+        lens.stop();
         battery.stop();
         update.stop();
         change(OFFLINE);
@@ -239,9 +242,16 @@ final class Link {
                 System.arraycopy(message, 0, last, 0, message.length);
                 return;
             }
+            if (message[0] == Protocol.FROM_CAMERA && message[1] == Lens.FRAME) {
+                for (byte[] waiting : outgoing) {
+                    if (waiting[0] == Protocol.FROM_CAMERA && waiting[1] == Lens.FRAME) {
+                        return;
+                    }
+                }
+            }
             if (message[0] == Protocol.FROM_TOUCH || message[0] == Protocol.FROM_ACK) {
                 ArrayDeque<byte[]> later = null;
-                while (last != null && last[0] == Protocol.FROM_FILE) {
+                while (last != null && (last[0] == Protocol.FROM_FILE || last[0] == Protocol.FROM_CAMERA)) {
                     if (later == null) {
                         later = new ArrayDeque<byte[]>();
                     }
@@ -502,6 +512,7 @@ final class Link {
                     battery.start();
                     files.start();
                     sound.start();
+                    lens.start();
                 }
                 while (end - start >= Protocol.HEADER) {
                     int size = Protocol.get32(rx, start + 4);
@@ -569,6 +580,9 @@ final class Link {
                     break;
                 case Protocol.TO_MIC:
                     sound.record(rx, data, size, arg);
+                    break;
+                case Protocol.TO_CAMERA:
+                    lens.order(arg == 1);
                     break;
                 case Protocol.TO_APP:
                     if (arg == 0) {
