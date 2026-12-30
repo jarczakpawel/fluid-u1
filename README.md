@@ -6,7 +6,7 @@
 
 [**Download FluidU1**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluidu1) · [**Watch FluidU1 in action**](#fluidu1-in-action)
 
-**[Download the FluidU1 1.1.0 offline wiki · 30 languages](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.1.0/FluidU1-Wiki-1.1.0.zip)** · [SHA-256](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.1.0/FluidU1-Wiki-1.1.0.zip.sha256)
+**[Download the FluidU1 1.3.8 offline wiki · 30 languages](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.3.8/FluidU1-Wiki-1.3.8.zip)** · [SHA-256](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.3.8/FluidU1-Wiki-1.3.8.zip.sha256)
 
 Extract the ZIP, open **index.html** and choose your language. Includes 143 topics, 1,357 control descriptions and 487 error messages.
 
@@ -58,7 +58,7 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 
 ## Install FluidU1
 
-**FluidU1 1.1.0 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
+**FluidU1 1.3.8 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
 
 ### Which file do I need?
 
