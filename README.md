@@ -6,9 +6,9 @@
 
 [**Download FluidU1**](https://github.com/jarczakpawel/fluid-u1/releases/latest) · [**Install in a few steps**](#install-fluidu1) · [**Watch FluidU1 in action**](#fluidu1-in-action)
 
-**[Download the FluidU1 1.3.8 offline wiki · 30 languages](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.3.8/FluidU1-Wiki-1.3.8.zip)** · [SHA-256](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.3.8/FluidU1-Wiki-1.3.8.zip.sha256)
+**[Download the FluidU1 1.5.0 offline wiki · 30 languages](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.5.0/FluidU1-Wiki-1.5.0.zip)** · [SHA-256](https://github.com/jarczakpawel/fluid-u1/releases/download/v1.5.0/FluidU1-Wiki-1.5.0.zip.sha256)
 
-Extract the ZIP, open **index.html** and choose your language. Includes 143 topics, 1,357 control descriptions and 487 error messages.
+Extract the ZIP, open **index.html** and choose your language. Includes 143 topics, 1,481 entries and 487 error codes.
 
 <p>
   <img src="docs/media/home.png" width="480" alt="FluidU1 Home with all four toolheads, temperature and filament status">
@@ -58,7 +58,7 @@ These clips show FluidU1 in use on a Snapmaker U1. Some are sped up to show the 
 
 ## Install FluidU1
 
-**FluidU1 1.3.8 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1.
+**FluidU1 1.5.0 targets the Snapmaker U1 on stock firmware 2.2.0.262.** Check **Settings → About → Firmware Version** before you start. If you're still on an older stock release, use the [Snapmaker firmware notes](https://wiki.snapmaker.com/en/snapmaker_u1/firmware/release_notes) to find the required OEM update. If you already run another custom firmware, follow its instructions for returning to stock before installing FluidU1. Files left behind by Extended Firmware or bespok3d are set aside during setup.
 
 ### Which file do I need?
 
@@ -98,9 +98,11 @@ The apps are not code-signed. If Windows shows SmartScreen, choose **More info �
 
 Open **Settings → Updates** on the printer to check for new FluidU1 releases. You can also use a USB drive with the matching All-in-One image. Keep the printer powered until the update and restart are complete.
 
+**Updating from 1.3.8 with multiACE on?** Turn it off first: **Settings → FluidU1 Labs → Printer options → multiACE → Apply**. Turn it back on after the update.
+
 ### Returning to the Snapmaker firmware
 
-Open **Settings → Updates → Uninstall FluidU1** on the printer.
+Open **Settings → Updates → Uninstall FluidU1** on the printer. Your timelapses and custom sounds stay on it.
 
 ## What makes FluidU1 feel different
 
@@ -138,6 +140,7 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 - **Let the printer read the spool.** FluidU1 reads tags from Snapmaker, Bambu Lab, Creality, Anycubic, Qidi, Elegoo, TigerTag, OpenSpool, OpenPrintTag, OpenTag3D and others, with nothing to set up. Factory Prusament tags use a different kind of chip that the U1 reader can't read.
 - **Know if the spool will last.** Enter the address of your Spoolman once. After that FluidU1 compares the filament in the file with what is left on the spool. It warns you before the print, shows how long the filament will last and reminds you 15 minutes before it ends.
 - **Change your mind mid-print.** Temperature, fan and speed changes made by hand stay until the end of the print. **Undo changes** brings back the values from the file. Macros and timelapse can be started while printing.
+- **Go hotter on the bed.** You can set up to 115 °C. The factory limit is 100 °C, so above it FluidU1 shows a warning and you carry on at your own risk.
 - **Look after the printer.** FluidU1 reminds you when it's time to clean and lubricate, and shows the steps.
 - **Pick any color.** Choose one of 24 swatches, set the RGB values or use the full palette. FluidU1 finds the closest color name in your language.
 - **Lock the screen.** Set a PIN so nobody changes a running print by accident.
@@ -148,7 +151,7 @@ For large folders, FluidU1 reuses a small set of tiles as you scroll and loads t
 
 Open **Settings → Appearance → Themes**, tap **Sync** and pick a theme. **Try** shows it for two minutes. It stays only if you tap **Keep**.
 
-You can also design your own. The **Theme Creator Kit**, the SDK and Theme Studio for Windows, macOS and Linux are in the [release assets](https://github.com/jarczakpawel/fluid-u1/releases/latest).
+You can also design your own. The **Theme Creator Kit**, the SDK and Theme Studio for Windows, macOS and Linux are in the [release assets](https://github.com/jarczakpawel/fluid-u1/releases/latest). Try your design on the printer first and keep it there, without sharing it.
 
 <details>
 <summary><strong>Print screen, 2D layer preview and FluidU1 Remote</strong></summary>
@@ -166,6 +169,7 @@ Open `http://<printer IP>/` on a computer or phone in the same network. The web 
 
 - **Watch and control.** Start a print, change temperatures, move the axes, check the bed mesh and run macros.
 - **Look before you print.** Browse your files and turn the model around in 3D. Go through it layer by layer, or show only one toolhead.
+- **Open a toolhead with a guide.** Pick a job and follow the steps on a 3D model of the U1.
 - **Write spool tags.** Save the brand, material and color on a tag. The original is backed up first.
 - **Get notified.** Send messages to ntfy, Telegram, Discord, Pushover and others.
 - **Back up your settings.** Save them to a file or a USB drive and restore them later.
