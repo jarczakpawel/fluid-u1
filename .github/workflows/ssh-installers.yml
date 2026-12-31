@@ -199,6 +199,7 @@ jobs:
 
   attach:
     needs: [prepare, windows, macos, linux, android]
+    if: ${{ !cancelled() && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.android.result == 'success' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write

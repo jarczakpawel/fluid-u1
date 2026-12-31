@@ -42,6 +42,9 @@ files = [
     ('android', 'FluidU1-Android.apk', 'FluidU1-Android.apk', 'FluidU1-Android.apk.sha256'),
 ]
 for arch in ('arm64', 'x86_64'):
+    if not (args.input / ('ssh-macos-' + arch)).is_dir():
+        print(f'No macOS {arch} installer in this build')
+        continue
     for kind in ('zip', 'dmg'):
         files.append((f'macos-{arch}', f'FluidU1-SSH-Installer-macos-{arch}.{kind}',
                       f'FluidU1-SSH-Installer-v{version}-macos-{arch}.{kind}',

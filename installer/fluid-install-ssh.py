@@ -95,8 +95,11 @@ def klipper_status(fields):
 
 def require_idle():
     status = klipper_status('webhooks&print_stats&idle_timeout&virtual_sdcard&heater_bed&extruder&extruder1&extruder2&extruder3')
+    if status['webhooks']['state'] in ('shutdown', 'error'):
+        # Nothing prints or heats, and the update may be what gets Klipper running again.
+        return
     if (status['webhooks']['state'] != 'ready'
-            or status['print_stats']['state'] not in ('standby', 'complete', 'cancelled')
+            or status['print_stats']['state'] not in ('standby', 'complete', 'cancelled', 'error')
             or status['idle_timeout']['state'] not in ('Idle', 'Ready')
             or status['virtual_sdcard']['is_active'] is not False):
         raise RuntimeError('Drukarka musi być bezczynna.')
@@ -381,6 +384,7 @@ except Exception as error:
 """
 
 LAUNCH = REMOTE_COMMON + """
+import contextlib
 import fcntl
 import pwd
 import re
@@ -434,6 +438,39 @@ def keep_access(state):
     private_write(CARRY / 'carry.json', json.dumps({'format': 1, 'boot_id': state['boot_id'],
                   'created': int(time.time()), 'reason': 'ssh-installer', 'files': files}).encode())
 
+def require_upgrade_space(oem):
+    # Programs stay in place until the reboot, so count what the update and the migration free afterwards.
+    # The first start measures again.
+    fs = os.statvfs(oem)
+    free, entries = fs.f_bavail * fs.f_frsize, fs.f_favail
+    folders = [oem / 'overlay']
+    apps, config = oem / 'apps', oem / 'printer_data/config'
+    if not apps.is_symlink():
+        for name in ('helixscreen', 'multiace', 'tailscale', 'octoeverywhere'):
+            latest = apps / name / 'latest'
+            if latest.is_symlink() and re.fullmatch(('OctoPrint-OctoEverywhere' if name == 'octoeverywhere' else name)
+                                                    + r'-[0-9][a-zA-Z0-9_.+-]*', os.readlink(latest)):
+                folders.append(apps / name)
+        legacy = apps / 'tailscale-1.92.5'
+        if all((legacy / name).is_file() for name in ('tailscale', 'tailscaled')):
+            folders.append(legacy)
+    if not config.parent.is_symlink() and not config.is_symlink():
+        folders += [folder for folder in config.glob('extended*')
+                    if re.fullmatch('extended([.]backup[.][0-9]+)?', folder.name)
+                    and any((folder / name).is_file() for name in ('extended.cfg', 'extended2.cfg'))]
+    if free >= 4 << 20 and entries >= 32:  # the journal of the update
+        for folder in [None, *folders]:
+            for root, names, files in (os.walk(folder) if folder and not folder.is_symlink() else ()):
+                for name in names + files:
+                    with contextlib.suppress(FileNotFoundError):
+                        info = os.lstat(os.path.join(root, name))
+                        if stat.S_ISDIR(info.st_mode) or info.st_nlink == 1:
+                            free += info.st_blocks * 512
+                            entries += 1
+            if free >= 96 << 20 and entries >= 1024:
+                return
+    raise RuntimeError('Za mało wolnego miejsca na przesłanie i przygotowanie obrazu.')
+
 def launch():
     expected, token = sys.argv[1:]
     state = boot_state()
@@ -450,8 +487,10 @@ def launch():
     if subprocess.run(['/usr/bin/upfileUnpack', '-i', str(image), '-c'], timeout=300,
                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
         raise RuntimeError('Nieprawidłowy nagłówek obrazu.')
-    if shutil.disk_usage('/userdata').free < 2 * image.stat().st_size:
+    fs = os.statvfs('/userdata')
+    if fs.f_bavail * fs.f_frsize < max(2 * image.stat().st_size, 256 << 20) or fs.f_favail < 2048:
         raise RuntimeError('Za mało wolnego miejsca na przesłanie i przygotowanie obrazu.')
+    require_upgrade_space(Path('/oem'))
     journal = Path('/userdata') / ('.fluid-ssh-' + token)
     journal.mkdir(mode=0o700)
     with open('/run/fluid-ssh-installer.lock', 'a') as lock:
@@ -505,10 +544,12 @@ def readback():
     state['panel_sync'] = False
     state['firstboot'] = None
     try:
-        status = Path('/userdata/fluid-usb-firstboot-status.json')
+        status = Path('/run/fluidu1-firstboot-status.json')
+        if not status.is_file():
+            status = Path('/userdata/fluid-usb-firstboot-status.json')
         row = json.loads(status.read_text()) if status.stat().st_size <= 8192 else {}
         if row.get('format') == 1 and status.stat().st_mtime > (journal / 'before.json').stat().st_mtime - 5:
-            state['firstboot'] = {key: row.get(key) for key in ('stage', 'step', 'steps', 'result', 'reason')}
+            state['firstboot'] = {key: row.get(key) for key in ('stage', 'step', 'steps', 'result', 'reason', 'code')}
     except (OSError, ValueError, AttributeError):
         pass
     if state['boot_id'] != state['before']['boot_id']:
@@ -1060,6 +1101,8 @@ def start_update(staged, token):
 FIRSTBOOT_FAILED = {
     "failed": "Instalacja FluidU1 na U1 nie powiodła się. Został ekran fabryczny.",
     "refused": "U1 odmówiła instalacji FluidU1: obraz startowy nie włącza GPU.",
+    "space": "Za mało wolnego miejsca w pamięci U1, aby zainstalować FluidU1. Usuń zbędne pliki i uruchom drukarkę ponownie.",
+    "migration": "Nie udało się przenieść ustawień poprzedniego systemu. Uruchom drukarkę ponownie, a FluidU1 spróbuje jeszcze raz.",
     "rolled-back": "GPU nie wystartowało. U1 przywróciła ekran fabryczny i zachowała diagnostykę.",
     "unverified": "FluidU1 działa, ale nie potwierdzono pracy GPU.",
 }
@@ -1121,11 +1164,13 @@ def verify_update(staged, token, note, timeout=2400, translate=str, confirm_key=
                         if update_proven(state, staged):
                             return True, "U1 uruchomiła FluidU1 z Mali, zsynchronizowanym LCD i gotowym Klipperem."
                         if firstboot.get("result") in FIRSTBOOT_FAILED:
-                            return False, translate(FIRSTBOOT_FAILED[firstboot["result"]])
+                            return False, translate(FIRSTBOOT_FAILED[
+                                firstboot["code"] if firstboot.get("code") in ("space", "migration") else firstboot["result"]])
                         message = "Nowy slot uruchomiony, ale nie potwierdzono jeszcze GUI, Klippera, Mali lub synchronizacji LCD."
                     else:
                         message = "U1 uruchomiła się ponownie bez potwierdzonej zmiany slotu."
-                    stage = FIRSTBOOT_STAGE.get(firstboot.get("stage"))
+                    stage = FIRSTBOOT_STAGE.get("persistence" if firstboot.get("reason") == "migration"
+                                                else firstboot.get("stage"))
                     note(f"{translate(stage)} ({firstboot['step']}/{firstboot['steps']})" if stage else message)
                 else:
                     message = "Fabryczny aktualizator nie zgłosił jeszcze restartu."
